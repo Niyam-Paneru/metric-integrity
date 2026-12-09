@@ -1,46 +1,55 @@
 # Metric Integrity
 
-I can take four bookings and turn **11.8%** into **28.6%** without making one extra booking. Same four appointments; the slide deck is having a great day.
+In this demo, four bookings appear in a report twice. One line says **11.8%**, the other says **28.6%**. The fifth appointment never happened. The denominator changed.
 
-Both percentages can be mathematically correct. The difference is what you count.
-
-I wrote this Python module so a reported metric carries its population, calculation, evidence basis and the claim those actually justify. It makes a number show its homework.
+This Python library attaches the population, calculation and evidence to each figure so a reader can tell what it measures.
 
 ## Four bookings, two denominators
 
-There are **34 synthetic call records**. Fourteen are flagged with booking intent; four of those have a booked outcome. The flag is an input, not proof of a person's intent, and these records do not identify unique callers.
+| Question about the synthetic call log | Calculation | Answer |
+| --- | ---: | ---: |
+| How many of **all calls** had a booked outcome? | 4 / 34 | **11.8%** |
+| How many of the **calls flagged for booking intent** had a booked outcome? | 4 / 14 | **28.6%** |
 
-![The same four booked calls give 11.8% across all 34 calls or 28.6% across 14 intent-flagged calls. The example also labels 4,800 as modelled value and recovered revenue as unavailable.](docs/example.svg)
-
-The graphic is generated from the runnable sample. [Read the actual demo output](docs/demo-output.txt) or [inspect the renderer](scripts/render_example.py).
-
-| What somebody might say | Calculation | Can we quote it as *booking-intent success*? |
-| --- | ---: | --- |
-| "28.6% of intent-flagged calls have a booked outcome" | 4 / 14 | Yes, for that flagged population |
-| "Our booking-intent success rate is 11.8%" | 4 / 34 | No — the denominator includes calls without an intent flag |
-| "Those bookings were worth 4,800" | 4 × a configured 1,200 assumption | No — modelled, not collected revenue |
-| "We recovered X in revenue" | No attribution join | No value available |
-
-The arithmetic isn't the problem. The claim beside it is.
+Both rows describe the same four booked calls. The intent flag is supplied with each record. [See the generated figure](docs/example.svg).
 
 ## Try it
 
-Python 3.10 or newer, from the repository root:
+With Git and Python 3.10 or newer, run these in a terminal. The example uses only the standard library.
 
-```bash
-python -m pip install -e . pytest
+```sh
+git clone https://github.com/Niyam-Paneru/metric-integrity.git
+cd metric-integrity/src
 python -m metric_integrity.demo
-python -m pytest
 ```
 
-To regenerate the graphic and captured output, run `python scripts/render_example.py`. Add `--check` to verify the committed examples still match the code without rewriting them. The renderer uses only the Python standard library and this repository.
+The demo prints both rates, their denominators and whether each can be quoted as the intent rate. It also shows why four bookings worth an *assumed* 1,200 each produce **4,800 in modelled value**, while **recovered revenue** stays unavailable without attribution.
 
-## The suspicious part
+[Read the complete output](docs/demo-output.txt) · [See the synthetic calls](src/metric_integrity/demo.py)
 
-The 11.8% isn't wrong. Calling it the booking-intent success rate would be. A number doesn't have to lie; sometimes the heading volunteers.
+## Check the report
 
-Source to read: [rates](src/metric_integrity/rates.py), [valuation](src/metric_integrity/valuation.py), [report](src/metric_integrity/report.py), and [tests](tests/). The [verification notes](docs/verification.md) have the exact checks.
+From the repository root, run `python scripts/render_example.py --check` to compare the committed figure and sample output with the code. A zero denominator yields an unavailable rate.
 
-The rules are deliberately strict: a denominator of zero is unavailable; invalid value assumptions don't produce money-shaped guesses; and a "measured" basis doesn't automatically mean the result is quotable for every claim.
+[Rate calculations](src/metric_integrity/rates.py) · [Valuation](src/metric_integrity/valuation.py) · [Verification](docs/verification.md)
 
-These are **synthetic examples**, not a client's actual calls, revenue, or outcomes. That's the whole point of including the evidence labels.
+<details>
+<summary>Set up a development environment and run the tests</summary>
+
+From the repository root, run `python -m venv .venv`.
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e . pytest
+.\.venv\Scripts\python.exe -m pytest
+```
+
+**macOS or Linux**
+
+```sh
+.venv/bin/python -m pip install -e . pytest
+.venv/bin/python -m pytest
+```
+
+</details>
