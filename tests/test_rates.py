@@ -1,3 +1,5 @@
+import pytest
+
 from metric_integrity import Call, CallOutcome, Denominator
 from metric_integrity.rates import answered_booking_intent_calls, booked_calls, booking_intent_calls, booking_rate
 
@@ -27,3 +29,9 @@ def test_all_call_rate_is_not_promoted_to_primary_measured_claim():
     figure = booking_rate(sample(), Denominator.ALL_CALLS)
     assert figure.value == round(1 / 3, 4)
     assert not figure.safe_to_quote
+
+
+@pytest.mark.parametrize("selector", ["all_calls", "unknown_population"])
+def test_untyped_denominator_cannot_silently_become_an_intent_rate(selector):
+    with pytest.raises(ValueError, match="denominator_must_be_a_Denominator_member"):
+        booking_rate(sample(), selector)

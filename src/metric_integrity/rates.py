@@ -26,6 +26,8 @@ def booked_calls(calls: Sequence[Call]) -> int:
 
 
 def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
+    if not isinstance(denominator, Denominator):
+        raise ValueError("denominator_must_be_a_Denominator_member")
     booked = booked_calls(calls)
 
     if denominator is Denominator.ALL_CALLS:
