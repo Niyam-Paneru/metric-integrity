@@ -19,6 +19,9 @@ jobs:
           name: Run walkthrough
           command: PYTHONPATH=src python -m metric_integrity.demo
       - run:
+          name: Check generated example against the sample
+          command: python scripts/render_example.py --check
+      - run:
           name: Verify public proof structure
           command: |
             test -s docs/workflow.svg

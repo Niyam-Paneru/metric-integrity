@@ -18,7 +18,7 @@ def recovered_value() -> Figure:
 
 
 def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
-    population = "booked calls expressing booking intent"
+    population = "booked calls flagged with booking intent"
     if not isfinite(per_booking_value) or per_booking_value <= 0:
         return Figure(
             None,

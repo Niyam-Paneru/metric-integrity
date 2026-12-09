@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="750" viewBox="0 0 640 750" role="img" aria-labelledby="title description">
+  <title id="title">Same bookings. Different denominator.</title>
+  <desc id="description">Synthetic demo: the same 4 booked calls give 11.8% across 34 calls and 28.6% across 14 calls flagged with booking intent. Both bars use a 0 to 100 percent scale. 4,800 is modelled value, not collected revenue. Recovered revenue is not available.</desc>
+  <rect x="1" y="1" width="638" height="748" rx="22" fill="#F6F3EC" stroke="#D9D4CB"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#272533">
+  <text x="32" y="44" font-size="22" font-weight="700" fill="#65527F">METRIC INTEGRITY / SYNTHETIC DEMO</text>
+  <text x="32" y="96" font-size="38" font-weight="700">Same bookings.</text>
+  <text x="32" y="140" font-size="38" font-weight="700">Different denominator.</text>
+  <g transform="translate(0 170)">
+    <rect x="24" width="592" height="164" rx="16" fill="#FFFFFF" stroke="#D9D4CB"/>
+    <text x="48" y="38" font-size="24" font-weight="700">All calls</text>
+    <text x="48" y="77" font-size="24" fill="#65527F">4 / 34</text>
+    <text x="592" y="81" text-anchor="end" font-size="42" font-weight="700">11.8%</text>
+    <rect x="48" y="98" width="544" height="20" rx="4" fill="#ECE5F3"/>
+    <rect x="48" y="98" width="63.97" height="20" rx="4" fill="#65527F"/>
+    <text x="48" y="146" font-size="22" fill="#595361">Does not answer the intent-rate question.</text>
+  </g>
+  <g transform="translate(0 350)">
+    <rect x="24" width="592" height="164" rx="16" fill="#FFFFFF" stroke="#D9D4CB"/>
+    <text x="48" y="38" font-size="24" font-weight="700">Calls flagged with booking intent</text>
+    <text x="48" y="77" font-size="24" fill="#65527F">4 / 14</text>
+    <text x="592" y="81" text-anchor="end" font-size="42" font-weight="700">28.6%</text>
+    <rect x="48" y="98" width="544" height="20" rx="4" fill="#ECE5F3"/>
+    <rect x="48" y="98" width="155.42" height="20" rx="4" fill="#65527F"/>
+    <text x="48" y="146" font-size="22" fill="#595361">Answers the rate among flagged calls.</text>
+  </g>
+  <text x="32" y="546" font-size="22" fill="#595361">Both bars use the same 0–100% scale.</text>
+  <rect x="24" y="568" width="592" height="158" rx="16" fill="#ECE5F3"/>
+  <text x="48" y="605" font-size="26" font-weight="700">4,800 modelled value</text>
+  <text x="48" y="635" font-size="22" fill="#595361">4 bookings × 1,200 assumed value</text>
+  <text x="48" y="679" font-size="24" font-weight="700">Recovered revenue: not available</text>
+  <text x="48" y="709" font-size="22" fill="#595361">No durable attribution join.</text>
+  </g>
+</svg>

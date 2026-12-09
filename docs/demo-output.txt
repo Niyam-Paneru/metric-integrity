@@ -1,0 +1,32 @@
+Metric lineage demo
+records: 34 calls
+
+Booking rate vs calls flagged with booking intent
+  value: 28.6%
+  population: calls flagged with booking intent
+  calculation: 4 / 14
+  basis: measured
+  quote: yes
+
+Booking rate vs all calls
+  value: 11.8%
+  population: all calls
+  calculation: 4 / 34
+  basis: measured
+  quote: no
+  reason: denominator does not match the booking-intent success claim
+
+Modelled value of booked calls
+  value: 4,800
+  population: booked calls flagged with booking intent
+  basis: modelled
+  quote: no
+  reason: value uses a configured per-booking assumption
+
+Recovered revenue attributed to recovered calls
+  value: not available
+  population: later bookings attributable to recovered calls
+  basis: unavailable
+  quote: no
+  reason: missing durable attribution join
+

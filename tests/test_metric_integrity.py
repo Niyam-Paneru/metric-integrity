@@ -30,7 +30,7 @@ def test_rate_uses_the_population_the_claim_is_about() -> None:
     report = Report(sample())
     intent = report.booking_rate(Denominator.BOOKING_INTENT)
     assert intent.value == 0.2857
-    assert intent.population == "calls expressing booking intent"
+    assert intent.population == "calls flagged with booking intent"
     assert intent.numerator == 4
     assert intent.denominator == 14
 

@@ -6,6 +6,8 @@ import sys
 
 from metric_integrity import Call, CallOutcome, Denominator, Figure, Report
 
+ASSUMED_VALUE_PER_BOOKING = 1200.0
+
 
 def sample() -> list[Call]:
     calls: list[Call] = [Call(CallOutcome.BOOKED, True) for _ in range(4)]
@@ -24,7 +26,7 @@ def print_figure(figure: Figure) -> None:
 
 
 def main() -> int:
-    report = Report(sample(), assumed_value_per_booking=1200.0)
+    report = Report(sample(), assumed_value_per_booking=ASSUMED_VALUE_PER_BOOKING)
 
     print("Metric lineage demo")
     print(f"records: {report.total_calls} calls")

@@ -8,16 +8,32 @@ I wrote this Python module so a reported metric carries its population, calculat
 
 ## Four bookings, two denominators
 
-There are **34 synthetic calls**. Fourteen callers wanted to book. Four booked.
+There are **34 synthetic call records**. Fourteen are flagged with booking intent; four of those have a booked outcome. The flag is an input, not proof of a person's intent, and these records do not identify unique callers.
+
+![The same four booked calls give 11.8% across all 34 calls or 28.6% across 14 intent-flagged calls. The example also labels 4,800 as modelled value and recovered revenue as unavailable.](docs/example.svg)
+
+The graphic is generated from the runnable sample. [Read the actual demo output](docs/demo-output.txt) or [inspect the renderer](scripts/render_example.py).
 
 | What somebody might say | Calculation | Can we quote it as *booking-intent success*? |
 | --- | ---: | --- |
-| "28.6% of people who wanted to book did" | 4 / 14 | Yes |
-| "Our booking success rate is 11.8%" | 4 / 34 | No — that includes calls with no booking intent |
+| "28.6% of intent-flagged calls have a booked outcome" | 4 / 14 | Yes, for that flagged population |
+| "Our booking-intent success rate is 11.8%" | 4 / 34 | No — the denominator includes calls without an intent flag |
 | "Those bookings were worth 4,800" | 4 × a configured 1,200 assumption | No — modelled, not collected revenue |
 | "We recovered X in revenue" | No attribution join | No value available |
 
 The arithmetic isn't the problem. The claim beside it is.
+
+## Try it
+
+Python 3.10 or newer, from the repository root:
+
+```bash
+python -m pip install -e . pytest
+python -m metric_integrity.demo
+python -m pytest
+```
+
+To regenerate the graphic and captured output, run `python scripts/render_example.py`. Add `--check` to verify the committed examples still match the code without rewriting them. The renderer uses only the Python standard library and this repository.
 
 ## The suspicious part
 

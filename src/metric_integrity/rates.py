@@ -36,8 +36,8 @@ def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
         quote_reason = "denominator does not match the booking-intent success claim"
     else:
         base = booking_intent_calls(calls)
-        label = "Booking rate vs calls expressing booking intent"
-        population = "calls expressing booking intent"
+        label = "Booking rate vs calls flagged with booking intent"
+        population = "calls flagged with booking intent"
         quotable = True
         quote_reason = None
 

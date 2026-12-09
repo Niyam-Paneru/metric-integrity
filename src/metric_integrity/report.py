@@ -45,14 +45,15 @@ class Report:
             "revenue is reported as unavailable.",
             "Per-booking treatment value is a configured assumption, not an observed figure. "
             "Any total derived from it is a model, not a measurement.",
-            "Booking intent is inferred from the call record. Where intent was not flagged, "
-            "those calls are excluded from the intent denominator rather than counted as failures.",
+            "Booking intent is a supplied flag, not independently verified intent. Calls "
+            "without the flag are excluded from the intent denominator. Records are not "
+            "deduplicated into unique callers.",
         )
 
     def summary(self) -> Sequence[str]:
         return [
             f"Total calls: {self.total_calls}",
-            f"Calls expressing booking intent: {self.booking_intent_calls}",
+            f"Calls flagged with booking intent: {self.booking_intent_calls}",
             f"Answered: {self.answered_booking_intent_calls}",
             f"Booked: {self.booked_calls}",
             "",
