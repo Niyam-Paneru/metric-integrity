@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from math import isfinite
 
-from .models import Basis, Call, CallOutcome, Figure
+from .models import Basis, Call, CallOutcome, Figure, _finite_number
 
 
 def recovered_value() -> Figure:
@@ -19,7 +18,7 @@ def recovered_value() -> Figure:
 
 def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
     population = "booked calls flagged with booking intent"
-    if not isfinite(per_booking_value) or per_booking_value <= 0:
+    if not _finite_number(per_booking_value) or per_booking_value <= 0:
         return Figure(
             None,
             Basis.UNAVAILABLE,
@@ -34,8 +33,18 @@ def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
         for call in calls
         if call.intent_flagged and call.outcome is CallOutcome.BOOKED
     )
+    total = booked * per_booking_value
+    if not _finite_number(total):
+        return Figure(
+            None,
+            Basis.UNAVAILABLE,
+            "Modelled value of booked calls",
+            population=population,
+            quotable=False,
+            quote_reason="modelled total exceeds the finite numeric range",
+        )
     return Figure(
-        round(booked * per_booking_value, 2),
+        round(total, 2),
         Basis.MODELLED,
         "Modelled value of booked calls",
         population=population,
