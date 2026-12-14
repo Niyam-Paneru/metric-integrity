@@ -26,22 +26,20 @@ def booked_calls(calls: Sequence[Call]) -> int:
 
 
 def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
-    if not isinstance(denominator, Denominator):
-        raise ValueError("denominator_must_be_a_Denominator_member")
-    booked = booked_calls(calls)
-
     if denominator is Denominator.ALL_CALLS:
         base = len(calls)
         label = "Booking rate vs all calls"
         population = "all calls"
         quotable = False
         quote_reason = "denominator does not match the booking-intent success claim"
-    else:
+    elif denominator is Denominator.BOOKING_INTENT:
         base = booking_intent_calls(calls)
         label = "Booking rate vs calls flagged with booking intent"
         population = "calls flagged with booking intent"
         quotable = True
         quote_reason = None
+    else:
+        raise ValueError("denominator_must_be_a_Denominator_member")
 
     if base == 0:
         return Figure(
@@ -54,6 +52,7 @@ def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
             quote_reason="denominator population is empty",
         )
 
+    booked = booked_calls(calls)
     return Figure(
         round(booked / base, 4),
         Basis.MEASURED,

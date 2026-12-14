@@ -1,18 +1,20 @@
 # Metric Integrity
 
-Four bookings walked into a spreadsheet. Four bookings walked out. Somehow the booking rate more than doubled.
+**Did the booking rate more than double?** In this example, nobody booked another appointment. Someone changed the denominator.
 
-This Python library makes a reported number carry its calculation, including who counted in the first place.
+[Try switching the denominator](https://niyampaneru.me/#metrics) · [Read the Python calculation](src/metric_integrity/rates.py)
 
 ## Four bookings, two denominators
 
-| Which calls counted? | Bookings | Rate |
+| Which calls counted? | Calculation | Rate |
 | --- | ---: | ---: |
-| All 34 calls | 4 | 11.8% |
-| The 14 calls flagged for booking intent | 4 | 28.6% |
+| All calls | 4 ÷ 34 | 11.8% |
+| Only calls flagged for booking intent | 4 ÷ 14 | 28.6% |
 
-Same synthetic call log. If someone quotes **28.6%**, you now know what to ask.
+Both figures come from the [same synthetic call log](src/metric_integrity/demo.py). Only the second answers “What share of calls flagged for booking ended in a booking?” The flag comes from the input.
+
+The Python library keeps the population, calculation and assumptions with each figure. A zero denominator gives an unavailable result. An unknown denominator raises an error. A modelled booking value stays separate from measured revenue.
 
 <a name="try-it"></a>
 
-**[Read the sample report](docs/demo-output.txt)** · [Run the numbers yourself](RUN.md#try-it) · [Check how rates are calculated](src/metric_integrity/rates.py)
+[Read the full report](docs/demo-output.txt) · [Run it locally](RUN.md#try-it) · [Check the edge cases](tests/test_rates.py)

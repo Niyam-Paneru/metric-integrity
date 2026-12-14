@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import pytest
 
 from metric_integrity import Call, CallOutcome, Denominator
@@ -21,17 +23,26 @@ def test_count_helpers_keep_populations_separate():
 
 def test_intent_rate_is_measured_against_intent_population():
     figure = booking_rate(sample(), Denominator.BOOKING_INTENT)
+    assert (figure.numerator, figure.denominator) == (1, 2)
     assert figure.value == 0.5
     assert figure.safe_to_quote
 
 
 def test_all_call_rate_is_not_promoted_to_primary_measured_claim():
     figure = booking_rate(sample(), Denominator.ALL_CALLS)
+    assert (figure.numerator, figure.denominator) == (1, 3)
     assert figure.value == round(1 / 3, 4)
     assert not figure.safe_to_quote
 
 
-@pytest.mark.parametrize("selector", ["all_calls", "unknown_population"])
+@pytest.mark.parametrize("selector", [None, "", "all_calls", "booking_intent", "unknown_population", 0, object()])
 def test_untyped_denominator_cannot_silently_become_an_intent_rate(selector):
+    with pytest.raises(ValueError, match="denominator_must_be_a_Denominator_member"):
+        booking_rate(sample(), selector)
+
+
+def test_lookalike_is_not_a_supported_population():
+    selector = Mock(spec=Denominator)
+    assert isinstance(selector, Denominator)
     with pytest.raises(ValueError, match="denominator_must_be_a_Denominator_member"):
         booking_rate(sample(), selector)
