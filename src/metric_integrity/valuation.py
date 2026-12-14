@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable
 
-from .models import Basis, Call, CallOutcome, Figure, _finite_number
+from .models import Basis, Call, Figure, _finite_number
+from .rates import booked_calls
 
 
 def recovered_value() -> Figure:
@@ -16,7 +17,7 @@ def recovered_value() -> Figure:
     )
 
 
-def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
+def modelled_value(calls: Iterable[Call], per_booking_value: float) -> Figure:
     population = "booked calls flagged with booking intent"
     if not _finite_number(per_booking_value) or per_booking_value <= 0:
         return Figure(
@@ -28,11 +29,7 @@ def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
             quote_reason="positive finite per-booking assumption required",
         )
 
-    booked = sum(
-        1
-        for call in calls
-        if call.intent_flagged and call.outcome is CallOutcome.BOOKED
-    )
+    booked = booked_calls(calls)
     total = booked * per_booking_value
     if not _finite_number(total):
         return Figure(

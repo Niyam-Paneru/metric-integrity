@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 from .models import Call, Denominator, Figure
-from .rates import answered_booking_intent_calls, booked_calls, booking_intent_calls, booking_rate
+from .rates import _validated_calls, answered_booking_intent_calls, booked_calls, booking_intent_calls, booking_rate
 from .valuation import modelled_value, recovered_value
 
 
 class Report:
-    def __init__(self, calls: Sequence[Call], *, assumed_value_per_booking: float = 0.0):
-        self._calls = tuple(calls)
+    def __init__(self, calls: Iterable[Call], *, assumed_value_per_booking: float = 0.0):
+        self._calls = tuple(_validated_calls(calls))
         self._assumed_value = assumed_value_per_booking
 
     @property

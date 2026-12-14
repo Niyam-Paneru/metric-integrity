@@ -53,6 +53,8 @@ class Figure:
             raise ValueError("quotable_must_be_boolean")
         if self.value is not None and not _finite_number(self.value):
             raise ValueError("non_finite_figure_value")
+        if self.display == "rate" and self.value is not None and not 0 <= self.value <= 1:
+            raise ValueError("rate_outside_unit_interval")
         if self.basis is Basis.UNAVAILABLE and self.value is not None:
             raise ValueError("unavailable_figure_cannot_have_value")
         if self.denominator is not None and (type(self.denominator) is not int or self.denominator <= 0):

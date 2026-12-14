@@ -62,3 +62,8 @@ When a rate has numerator and denominator metadata, both counts must be integers
 Regression evidence: Python 3.13.5, Linux. All 38 original tests and 34 new tests passed (72 total); 30 of the first 33 new regression cases failed on the original source. The exhaustive new test compares 18,662 figures from every ordered population of zero through five synthetic calls against a simple reference count. The existing demo output is byte-for-byte unchanged. This is a local source test, not a customer-data audit or independent reviewer. No additional runtime dependencies.
 
 References: [Python typing runtime behavior](https://docs.python.org/3/library/typing.html), [finite-number checks](https://docs.python.org/3/library/math.html#math.isfinite).
+
+
+### Consistent call populations
+
+Rate calculations consume the input once, accumulating the total, intent, answered and booked counts together. A changing iterable or misleading length method cannot make the numerator and denominator describe different observations. Public counting functions and reports require validated Call objects; convert source records explicitly before calculation. Reports snapshot the supplied iterable; one-shot iterators are supported. Figures displayed as rates must be between zero and one, even when no counts are supplied. This is arithmetic and input integrity, not proof that source records are truthful or deduplicated.
