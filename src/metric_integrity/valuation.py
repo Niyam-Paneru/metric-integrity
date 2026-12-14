@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
-from math import isfinite
+from collections.abc import Iterable
 
-from .models import Basis, Call, CallOutcome, Figure
+from .models import Basis, Call, Figure, _finite_number
+from .rates import booked_calls
 
 
 def recovered_value() -> Figure:
@@ -17,9 +17,9 @@ def recovered_value() -> Figure:
     )
 
 
-def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
+def modelled_value(calls: Iterable[Call], per_booking_value: float) -> Figure:
     population = "booked calls flagged with booking intent"
-    if not isfinite(per_booking_value) or per_booking_value <= 0:
+    if not _finite_number(per_booking_value) or per_booking_value <= 0:
         return Figure(
             None,
             Basis.UNAVAILABLE,
@@ -29,13 +29,19 @@ def modelled_value(calls: Sequence[Call], per_booking_value: float) -> Figure:
             quote_reason="positive finite per-booking assumption required",
         )
 
-    booked = sum(
-        1
-        for call in calls
-        if call.intent_flagged and call.outcome is CallOutcome.BOOKED
-    )
+    booked = booked_calls(calls)
+    total = booked * per_booking_value
+    if not _finite_number(total):
+        return Figure(
+            None,
+            Basis.UNAVAILABLE,
+            "Modelled value of booked calls",
+            population=population,
+            quotable=False,
+            quote_reason="modelled total exceeds the finite numeric range",
+        )
     return Figure(
-        round(booked * per_booking_value, 2),
+        round(total, 2),
         Basis.MODELLED,
         "Modelled value of booked calls",
         population=population,

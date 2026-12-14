@@ -5,6 +5,16 @@ from enum import Enum
 from math import isfinite
 
 
+def _finite_number(value: object) -> bool:
+    # bool is an int subclass, but it is not a measured numeric value.
+    if type(value) not in (int, float):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 class Basis(str, Enum):
     MEASURED = "measured"
     MODELLED = "modelled"
@@ -37,16 +47,31 @@ class Figure:
     def __post_init__(self) -> None:
         if self.display not in {"number", "rate"}:
             raise ValueError("unsupported_figure_display")
-        if self.value is not None and not isfinite(self.value):
+        if not isinstance(self.basis, Basis):
+            raise ValueError("basis_must_be_a_Basis_member")
+        if self.quotable is not None and type(self.quotable) is not bool:
+            raise ValueError("quotable_must_be_boolean")
+        if self.value is not None and not _finite_number(self.value):
             raise ValueError("non_finite_figure_value")
+        if self.display == "rate" and self.value is not None and not 0 <= self.value <= 1:
+            raise ValueError("rate_outside_unit_interval")
         if self.basis is Basis.UNAVAILABLE and self.value is not None:
             raise ValueError("unavailable_figure_cannot_have_value")
-        if self.denominator is not None and self.denominator <= 0:
-            raise ValueError("denominator_must_be_positive")
+        if self.denominator is not None and (type(self.denominator) is not int or self.denominator <= 0):
+            raise ValueError("denominator_must_be_positive_integer")
         if self.denominator is not None and self.numerator is None:
             raise ValueError("denominator_requires_numerator")
-        if self.numerator is not None and self.numerator < 0:
-            raise ValueError("numerator_must_be_non_negative")
+        if self.numerator is not None and self.denominator is None:
+            raise ValueError("numerator_requires_denominator")
+        if self.numerator is not None and (type(self.numerator) is not int or self.numerator < 0):
+            raise ValueError("numerator_must_be_non_negative_integer")
+        if self.display == "rate" and self.denominator is not None:
+            if self.numerator > self.denominator:
+                raise ValueError("rate_numerator_exceeds_denominator")
+            ratio = self.numerator / self.denominator
+            # Accept exact division or the library's documented four-decimal rounding.
+            if self.value is not None and self.value not in (ratio, round(ratio, 4)):
+                raise ValueError("rate_does_not_match_lineage")
         if self.quotable is True and (self.basis is not Basis.MEASURED or self.value is None):
             raise ValueError("unsafe_quote_configuration")
 
@@ -92,3 +117,9 @@ class Figure:
 class Call:
     outcome: CallOutcome
     intent_flagged: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.outcome, CallOutcome):
+            raise ValueError("outcome_must_be_a_CallOutcome_member")
+        if type(self.intent_flagged) is not bool:
+            raise ValueError("intent_flagged_must_be_boolean")

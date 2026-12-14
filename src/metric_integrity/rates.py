@@ -1,45 +1,67 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 
 from .models import Basis, Call, CallOutcome, Denominator, Figure
 
 
-def booking_intent_calls(calls: Sequence[Call]) -> int:
-    return sum(1 for call in calls if call.intent_flagged)
+def _validated_calls(calls: Iterable[Call]) -> Iterator[Call]:
+    for call in calls:
+        if type(call) is not Call:
+            raise ValueError("expected_validated_Call")
+        yield call
 
 
-def answered_booking_intent_calls(calls: Sequence[Call]) -> int:
-    return sum(
-        1
-        for call in calls
-        if call.intent_flagged and call.outcome is not CallOutcome.NO_ANSWER
-    )
+@dataclass(frozen=True, slots=True)
+class _Counts:
+    total: int
+    intent: int
+    answered: int
+    booked: int
 
 
-def booked_calls(calls: Sequence[Call]) -> int:
-    return sum(
-        1
-        for call in calls
-        if call.intent_flagged and call.outcome is CallOutcome.BOOKED
-    )
+def _count_calls(calls: Iterable[Call]) -> _Counts:
+    total = intent = answered = booked = 0
+    for call in _validated_calls(calls):
+        total += 1
+        if call.intent_flagged:
+            intent += 1
+            answered += call.outcome is not CallOutcome.NO_ANSWER
+            booked += call.outcome is CallOutcome.BOOKED
+    return _Counts(total, intent, answered, booked)
 
 
-def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
+def booking_intent_calls(calls: Iterable[Call]) -> int:
+    return _count_calls(calls).intent
+
+
+def answered_booking_intent_calls(calls: Iterable[Call]) -> int:
+    return _count_calls(calls).answered
+
+
+def booked_calls(calls: Iterable[Call]) -> int:
+    return _count_calls(calls).booked
+
+
+def booking_rate(calls: Iterable[Call], denominator: Denominator) -> Figure:
+    if type(denominator) is not Denominator:
+        raise ValueError("denominator_must_be_a_Denominator_member")
+    counts = _count_calls(calls)
+    booked = counts.booked
+
     if denominator is Denominator.ALL_CALLS:
-        base = len(calls)
+        base = counts.total
         label = "Booking rate vs all calls"
         population = "all calls"
         quotable = False
         quote_reason = "denominator does not match the booking-intent success claim"
-    elif denominator is Denominator.BOOKING_INTENT:
-        base = booking_intent_calls(calls)
+    else:
+        base = counts.intent
         label = "Booking rate vs calls flagged with booking intent"
         population = "calls flagged with booking intent"
         quotable = True
         quote_reason = None
-    else:
-        raise ValueError("denominator_must_be_a_Denominator_member")
 
     if base == 0:
         return Figure(
@@ -52,7 +74,6 @@ def booking_rate(calls: Sequence[Call], denominator: Denominator) -> Figure:
             quote_reason="denominator population is empty",
         )
 
-    booked = booked_calls(calls)
     return Figure(
         round(booked / base, 4),
         Basis.MEASURED,
